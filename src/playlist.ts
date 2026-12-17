@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { DESTRUCTIVE, READ, WRITE } from './annotations.js';
-import { defineTool, spotifyId } from './tool.js';
+import { defineTool, spotifyId, toolError } from './tool.js';
 import type { SpotifyHandlerExtra } from './types.js';
 import { handleSpotifyRequest, spotifyFetch } from './utils.js';
 
@@ -251,16 +251,7 @@ const replacePlaylistItems = defineTool({
         ],
       };
     } catch (error) {
-      return {
-        content: [
-          {
-            type: 'text',
-            text: `Error replacing playlist items: ${
-              error instanceof Error ? error.message : String(error)
-            }`,
-          },
-        ],
-      };
+      return toolError('replacing playlist items', error);
     }
   },
 });

@@ -817,6 +817,19 @@ for (const [name, args, url, method] of [
   ['setRepeat', { state: 'off' }, 'me/player/repeat?state=off', 'PUT'],
   ['transferPlayback', { deviceId: 'device1' }, 'me/player', 'PUT'],
   ['seekToPosition', { positionMs: 0 }, 'me/player/seek?position_ms=0', 'PUT'],
+  [
+    'replacePlaylistItems',
+    { playlistId: 'playlist1', trackIds: ['track1'] },
+    'playlists/playlist1/items',
+    'PUT',
+  ],
+  [
+    'saveOrRemoveShows',
+    { showIds: ['show1'], action: 'remove' },
+    'me/library?uris=spotify%3Ashow%3Ashow1',
+    'DELETE',
+  ],
+  ['getSavedShows', {}, 'me/shows?limit=50&offset=0', 'GET'],
 ]) {
   test(`${name} reports Spotify failures as MCP tool errors`, async (t) => {
     mockConfig(t);

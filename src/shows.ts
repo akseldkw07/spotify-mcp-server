@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { DESTRUCTIVE, READ } from './annotations.js';
-import { defineTool, spotifyId } from './tool.js';
+import { defineTool, spotifyId, toolError } from './tool.js';
 import type { SpotifyHandlerExtra } from './types.js';
 import { spotifyFetch } from './utils.js';
 
@@ -16,15 +16,6 @@ interface SavedShowsResponse {
     };
   }>;
 }
-
-const errorText = (what: string, error: unknown) => ({
-  content: [
-    {
-      type: 'text' as const,
-      text: `Error ${what}: ${error instanceof Error ? error.message : String(error)}`,
-    },
-  ],
-});
 
 const saveOrRemoveShows = defineTool({
   name: 'saveOrRemoveShows',
@@ -60,7 +51,7 @@ const saveOrRemoveShows = defineTool({
         ],
       };
     } catch (error) {
-      return errorText(
+      return toolError(
         action === 'save' ? 'following shows' : 'unfollowing shows',
         error,
       );
@@ -109,7 +100,7 @@ const getSavedShows = defineTool({
         ],
       };
     } catch (error) {
-      return errorText('getting followed shows', error);
+      return toolError('getting followed shows', error);
     }
   },
 });
