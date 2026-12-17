@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { DESTRUCTIVE, READ, WRITE } from './annotations.js';
-import { defineTool, spotifyId } from './tool.js';
+import { defineTool, spotifyId, toolError } from './tool.js';
 import type { SpotifyHandlerExtra } from './types.js';
 import { handleSpotifyRequest, spotifyFetch } from './utils.js';
 
@@ -211,6 +211,51 @@ const removeTracksFromPlaylist = defineTool({
   },
 });
 
+const replacePlaylistItems = defineTool({
+  name: 'replacePlaylistItems',
+  annotations: DESTRUCTIVE,
+  description:
+    'Replace all items in a playlist with the given tracks (max 100), keeping the same playlist ID, followers and share link',
+  schema: {
+    playlistId: spotifyId.describe('The Spotify ID of the playlist'),
+    trackIds: z
+      .array(z.string())
+      .max(100)
+      .describe(
+        'Spotify track IDs or URIs, in the order the playlist should have them (max 100; an empty array clears the playlist)',
+      ),
+  },
+  handler: async (args, _extra: SpotifyHandlerExtra) => {
+    const { playlistId, trackIds } = args;
+
+    try {
+      const uris = trackIds.map((id) =>
+        id.startsWith('spotify:') ? id : `spotify:track:${id}`,
+      );
+
+      // Hit /items directly: SDK targets the deprecated /tracks endpoint
+      // (see spotifyFetch JSDoc for context on the March 2026 migration).
+      const result = await spotifyFetch<{ snapshot_id?: string }>(
+        `playlists/${playlistId}/items`,
+        { method: 'PUT', body: { uris } },
+      );
+
+      return {
+        content: [
+          {
+            type: 'text',
+            text: `Successfully replaced playlist contents with ${uris.length} track${
+              uris.length === 1 ? '' : 's'
+            } (snapshot: ${result?.snapshot_id ?? 'unknown'})`,
+          },
+        ],
+      };
+    } catch (error) {
+      return toolError('replacing playlist items', error);
+    }
+  },
+});
+
 const reorderPlaylistItems = defineTool({
   name: 'reorderPlaylistItems',
   annotations: WRITE,
@@ -328,6 +373,7 @@ export const playlistTools = [
   getPlaylist,
   updatePlaylist,
   removeTracksFromPlaylist,
+  replacePlaylistItems,
   reorderPlaylistItems,
   unfollowPlaylist,
 ];

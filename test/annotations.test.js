@@ -34,6 +34,8 @@ const expected = {
   getAlbumTracks: READ,
   checkUsersSavedAlbums: READ,
   getPlaylist: READ,
+  getSavedShows: READ,
+  checkUsersSavedTracks: READ,
 
   playMusic: WRITE,
   pausePlayback: WRITE,
@@ -47,14 +49,22 @@ const expected = {
   addTracksToPlaylist: WRITE,
   reorderPlaylistItems: WRITE,
   followArtists: WRITE,
+  saveTracksToLibrary: WRITE,
+  setShuffle: WRITE,
+  setRepeat: WRITE,
+  transferPlayback: WRITE,
+  seekToPosition: WRITE,
 
   // Deletes, or overwrites what was there (updatePlaylist replaces the name
-  // and description and can make a playlist public).
+  // and description and can make a playlist public; replacePlaylistItems
+  // drops every track the playlist had; saveOrRemoveShows can unfollow).
   removeUsersSavedTracks: DESTRUCTIVE,
   saveOrRemoveAlbumForUser: DESTRUCTIVE,
   updatePlaylist: DESTRUCTIVE,
   removeTracksFromPlaylist: DESTRUCTIVE,
   unfollowPlaylist: DESTRUCTIVE,
+  replacePlaylistItems: DESTRUCTIVE,
+  saveOrRemoveShows: DESTRUCTIVE,
 };
 
 test('every tool carries the full set of annotation hints', async (t) => {
